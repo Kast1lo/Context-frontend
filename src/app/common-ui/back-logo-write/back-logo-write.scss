@@ -1,0 +1,26 @@
+.typeLogoWriter {
+    display: inline-block;
+    padding-left: 10rem;
+    padding-right: 10rem;
+}
+.logoback{
+    font-size: 15rem;
+    font-family: "Michroma", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    overflow: hidden;
+    border-right: 3px solid #464545;
+    white-space: nowrap;
+    margin: 0 auto;
+    animation: 
+        typing 0.5s steps(100, end) forwards,
+        blink-cursor .75s step-end infinite;
+}
+@keyframes typing {
+    from { width: 0 }
+    to { width: 100% }
+}
+@keyframes blink-cursor {
+    from, to { border-color: transparent }
+    50% { border-color: #3d3d3d }
+}
