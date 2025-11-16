@@ -9,6 +9,8 @@ import { ButtonModule } from 'primeng/button';
 import { FocusTrapModule } from 'primeng/focustrap';
 import { BackLogoWrite } from "../../../common-ui/back-logo-write/back-logo-write";
 import { RouterLink } from "@angular/router";
+import { AuthService } from '../../../services/auth-service';
+import { LoginRequest } from '../../../models/login-request.model';
 
 @Component({
   selector: 'app-login-page',
@@ -19,14 +21,20 @@ import { RouterLink } from "@angular/router";
 })
 export class LoginPage {
     FormAuth!: FormGroup;
-    username: string = '';
+    email: string = '';
     password: string = '';
     
-    constructor(private fb: FormBuilder) {
+    constructor(
+        private fb: FormBuilder,
+        private authService: AuthService
+    ) {
     this.FormAuth = this.fb.group({
-        username: ['', [
+        email: ['', [
             Validators.required,
+            Validators.email,
+            Validators.minLength(5),
             Validators.maxLength(50),
+            Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
         ]],
         password: ['', [
             Validators.required,
@@ -36,4 +44,21 @@ export class LoginPage {
         ]]
     });
 }
+    onSubmit() {
+        if (this.FormAuth.valid) {
+            const credentials: LoginRequest = {
+            email: this.FormAuth.get('email')?.value,
+            password: this.FormAuth.get('password')?.value,
+            };
+
+            this.authService.login(credentials).subscribe({
+            next: () => {
+                console.log('Успешный вход!');
+            },
+            error: (err) => {
+                alert(err.error.message || 'Ошибка входа');
+            },
+            });
+        }
+    }
 }

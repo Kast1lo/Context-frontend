@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { LoginPage } from './pages/register&auth/login-page/login-page';
 import { RegisterPage } from './pages/register&auth/register-page/register-page';
+import { ProfilePage } from './pages/main-pages/profile-page/profile-page';
 
 export const routes: Routes = [
     {
@@ -15,5 +16,9 @@ export const routes: Routes = [
     {
         path: 'register',
         component: RegisterPage
+    },
+    {
+        path: 'profile/:id',
+        component: ProfilePage
     }
 ];

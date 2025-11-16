@@ -10,6 +10,8 @@ import { FocusTrapModule } from 'primeng/focustrap';
 import { BackLogoWrite } from "../../../common-ui/back-logo-write/back-logo-write";
 import { RouterLink } from "@angular/router";
 import { AuthService } from '../../../services/auth-service';
+import { User } from '../../../models/user.model';
+import { RegisterRequest } from '../../../models/register-request.model';
 
 @Component({
   selector: 'app-register-page',
@@ -48,6 +50,23 @@ constructor(private fb: FormBuilder, private authService: AuthService) {
 }
     onSubmit(){
         if(this.FormRegistration.valid){
+            const userData: RegisterRequest = {
+                username: this.FormRegistration.get('username')?.value,
+                email: this.FormRegistration.get('email')?.value,
+                password: this.FormRegistration.get('password')?.value
+            }
+            this.authService.register(userData).subscribe({
+                next: (Response) =>{
+                    console.log('Вы зарегистрировались в Context', Response)
+                },
+                error: (error) =>{
+                    console.error('Ошибка при регистрации:', error);
+                }
+            });
+        }
+        else {
+        console.log('Форма невалидна');
+        this.FormRegistration.markAllAsTouched();
         }
     }
 
