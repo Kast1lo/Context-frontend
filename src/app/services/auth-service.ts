@@ -1,15 +1,14 @@
+// services/auth-service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import {
-  User,
-  LoginRequest,
-  RegisterRequest,
-  LoginResponse
-} from '../models';
+import { User, LoginRequest, RegisterRequest } from '../models';
 import { Router } from '@angular/router';
 
-
+interface LoginResponse {
+  accessToken: string;
+  user: User;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -19,26 +18,44 @@ export class AuthService {
 
   constructor(
     private http: HttpClient,
-    private router: Router 
-  ){}
-
-  register(userData: RegisterRequest): Observable<User>{
-    return this.http.post<User>(`${this.API_URL}/auth/register`, userData);
-  }
+    private router: Router
+  ) {}
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.API_URL}/auth/login`, credentials).pipe(
       tap(response => {
+        // Сохраняем правильно
+        localStorage.setItem('accessToken', response.accessToken);
         localStorage.setItem('currentUser', JSON.stringify(response.user));
-        if (response.token) {
-          localStorage.setItem('token', response.token);
-        }
-        this.router.navigate(['/profile', response.user.id]);
       })
     );
   }
-  getCurrentUser(): User | null{
+
+  register(userData: RegisterRequest): Observable<any> {
+    return this.http.post(`${this.API_URL}/auth/register`, userData).pipe(
+      tap(response => {
+        // После регистрации можно тоже залогинить или просто перейти на логин
+        // Сейчас у тебя register ничего не сохраняет — это нормально
+      })
+    );
+  }
+
+  getCurrentUser(): User | null {
     const user = localStorage.getItem('currentUser');
     return user ? JSON.parse(user) : null;
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem('accessToken');
+  }
+
+  isLoggedIn(): boolean {
+    return !!this.getCurrentUser();
+  }
+
+  logout() {
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('accessToken');
+    this.router.navigate(['/login']);
   }
 }

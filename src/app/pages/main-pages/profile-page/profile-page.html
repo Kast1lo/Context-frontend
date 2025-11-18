@@ -1,1 +1,15 @@
-<p>profile-page works!</p>
+<div class="card-profile-page">
+    <app-side-bar></app-side-bar>
+    <div class="profile-card-info">
+        <div class="info-button">
+            <p-avatar  label="U" class="mr-2" size="xlarge" shape="circle" [style]="{ 'border-width': '1px' }" />
+            <div class="change-profile">
+                <p-button label="Редактировать профиль" icon="pi pi-cog" />
+            </div>
+        </div>
+        <div class="info-profile">
+            <h1>{{user?.username}}</h1>
+            <h2></h2>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FloatLabelModule } from "primeng/floatlabel"
 import { InputTextModule } from 'primeng/inputtext';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,9 +8,10 @@ import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { FocusTrapModule } from 'primeng/focustrap';
 import { BackLogoWrite } from "../../../common-ui/back-logo-write/back-logo-write";
-import { RouterLink } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { AuthService } from '../../../services/auth-service';
 import { LoginRequest } from '../../../models/login-request.model';
+import { User } from '../../../models';
 
 @Component({
   selector: 'app-login-page',
@@ -19,15 +20,19 @@ import { LoginRequest } from '../../../models/login-request.model';
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss',
 })
-export class LoginPage {
+export class LoginPage implements OnInit{
     FormAuth!: FormGroup;
     email: string = '';
     password: string = '';
+      isLoading = false;
+  isLoggedIn = false;
+  currentUser: User | null = null;
     
-    constructor(
-        private fb: FormBuilder,
-        private authService: AuthService
-    ) {
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router
+  ){
     this.FormAuth = this.fb.group({
         email: ['', [
             Validators.required,
@@ -44,21 +49,46 @@ export class LoginPage {
         ]]
     });
 }
-    onSubmit() {
-        if (this.FormAuth.valid) {
-            const credentials: LoginRequest = {
-            email: this.FormAuth.get('email')?.value,
-            password: this.FormAuth.get('password')?.value,
-            };
+ngOnInit() {
+    this.checkLoginStatus();
+  }
 
-            this.authService.login(credentials).subscribe({
-            next: () => {
-                console.log('Успешный вход!');
-            },
-            error: (err) => {
-                alert(err.error.message || 'Ошибка входа');
-            },
-            });
+  checkLoginStatus() {
+    this.currentUser = this.authService.getCurrentUser();
+    this.isLoggedIn = !!this.currentUser;
+  }
+    // login-page.component.ts
+onSubmit() {
+  if (this.FormAuth.valid) {
+    const credentials: LoginRequest = {
+      email: this.FormAuth.get('email')?.value,
+      password: this.FormAuth.get('password')?.value,
+    };
+
+    this.isLoading = true;
+
+    this.authService.login(credentials).subscribe({
+      next: (response) => {
+        console.log('Ответ от бэкенда:', response);
+        console.log('getCurrentUser() сразу после логина:', this.authService.getCurrentUser());
+        console.log('localStorage currentUser:', localStorage.getItem('currentUser'));
+        
+        const user = this.authService.getCurrentUser();
+        if (user?.id) {
+          console.log('Редиректим на /profile/' + user.id);
+          this.router.navigate(['/profile', user.id]);
+        } else {
+          console.log('НЕТ USER ID – НЕ РЕДИРЕКТИМ');
         }
-    }
+      },
+      error: (err) => {
+        this.isLoading = false;
+        alert(err.error.message || 'Ошибка входа');
+      },
+      complete: () => {
+        this.isLoading = false;
+      }
+    });
+  }
+}
 }

@@ -1,1 +1,16 @@
-<p>side-bar works!</p>
+<p-splitter [panelSizes]="[25, 85]" [style]="{ width: '350px', height: '890px' }" layout="vertical" class="mb-8">
+  <ng-template #panel>
+    <div>
+        <h1 class="logo">.Context</h1>
+    </div>
+    <div class="buttons-rout" style="display: flex; flex-direction: column; gap: 12px; padding: 0 16px;">
+      <p-button icon="pi pi-search" label="Поиск" variant="outlined" size="large"></p-button>
+      <p-button icon="pi pi-user" label="Профиль" variant="outlined" size="large"></p-button>
+      <p-button icon="pi pi-home" label="Главная" variant="outlined" size="large"></p-button>
+      <p-button icon="pi pi-bookmark" label="Избранные" variant="outlined" size="large"></p-button>
+      <div class="logout-button">
+        <p-button icon="pi pi-sign-out" type="submit" label="Выйти"/>
+      </div>
+    </div>
+  </ng-template>
+</p-splitter>
